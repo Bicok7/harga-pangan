@@ -1,0 +1,56 @@
+{
+  "kind": "sample",
+  "label": "Data contoh sintetis, 180 hari s.d. 2026-11-27",
+  "commodities": [
+    {
+      "id": "beras-premium",
+      "name": "Beras Premium",
+      "unit": "kg"
+    },
+    {
+      "id": "beras-medium",
+      "name": "Beras Medium",
+      "unit": "kg"
+    },
+    {
+      "id": "cabai-merah-keriting",
+      "name": "Cabai Merah Keriting",
+      "unit": "kg"
+    },
+    {
+      "id": "cabai-rawit-merah",
+      "name": "Cabai Rawit Merah",
+      "unit": "kg"
+    },
+    {
+      "id": "bawang-merah",
+      "name": "Bawang Merah",
+      "unit": "kg"
+    },
+    {
+      "id": "bawang-putih-honan",
+      "name": "Bawang Putih Honan",
+      "unit": "kg"
+    },
+    {
+      "id": "gula-konsumsi",
+      "name": "Gula Konsumsi",
+      "unit": "kg"
+    },
+    {
+      "id": "minyak-goreng-curah",
+      "name": "Minyak Goreng Curah",
+      "unit": "liter"
+    },
+    {
+      "id": "telur-ayam-ras",
+      "name": "Telur Ayam Ras",
+      "unit": "kg"
+    },
+    {
+      "id": "daging-ayam-ras",
+      "name": "Daging Ayam Ras",
+      "unit": "kg"
+    }
+  ]
+}

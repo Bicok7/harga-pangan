@@ -1,0 +1,11 @@
+dist
+dist-e2e
+node_modules
+test-results
+playwright-report
+public
+docs
+*.md
+src-tauri/target
+src-tauri/gen
+package-lock.json

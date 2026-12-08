@@ -1,0 +1,1492 @@
+/*
+ * Token warna dan bentuk. Tema terang dan gelap ditulis berpasangan dengan light-dark();
+ * tema yang dipakai ditentukan oleh color-scheme: ikut sistem, atau dipaksa lewat data-theme.
+ *
+ * Sudut:
+ *   - kotak kerja (panel, tabel, pesan) tajam;
+ *   - kotak ringkasan (kartu angka, grafik, saldo, dialog) membulat penuh: --r-card;
+ *   - kontrol (tombol, input, pilihan) dan tag membulat di kiri atas dan kanan bawah saja: --r-ctl, --r-tag;
+ *   - popover dan tooltip: --r-pop.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #000000);
+  --surface: light-dark(#ffffff, #000000);
+  --surface-2: light-dark(#f2f2f2, #1a1a1a);
+  --border: light-dark(#e0e0e0, #2e2e2e);
+  --field-border: light-dark(#8c8c8c, #6b6b6b);
+  --text: light-dark(#111111, #ffffff);
+  --text-2: light-dark(#555555, #a3a3a3);
+  --primary: light-dark(#007a37, #34a853);
+  --primary-hover: light-dark(#006b30, #5bb974);
+  --on-primary: light-dark(#ffffff, #000000);
+
+  --success: light-dark(#1e8e3e, #5bb974);
+  --success-ink: light-dark(#137333, #5bb974);
+  --error: light-dark(#d93025, #ee675c);
+  --error-ink: light-dark(#c5221f, #ee675c);
+  --warning: light-dark(#e37400, #f29900);
+  --warning-ink: light-dark(#a35200, #f29900);
+  /* Isi penuh untuk tag status. Teksnya putih di kedua tema. */
+  --success-solid: #137333;
+  --warning-solid: #a35200;
+  --error-solid: #c5221f;
+
+  --chart-1: var(--primary);
+  --chart-2: light-dark(#9e9e9e, #6b6b6b);
+  --shadow-overlay:
+    0 12px 32px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.55)),
+    0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.06));
+
+  --r-ctl: 10px 0;
+  --r-tag: 6px 0;
+  --r-card: 16px;
+  --r-pop: 10px;
+  --tap: 44px;
+  --field-h: 48px;
+  --gutter: 32px;
+  --font:
+    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  /* Spasi bawaan Plus Jakarta Sans rapat; tanpa ini "Rp 89.000" terbaca menempel. */
+  word-spacing: 0.06em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.125rem;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible,
+[data-focus-visible] {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.num,
+.figure-value,
+.chart text,
+.chart-tooltip strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 40;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--primary);
+  border-radius: var(--r-ctl);
+  font: inherit;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+svg.icon {
+  flex-shrink: 0;
+}
+
+/* ---------- Bilah atas ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-top: 3px solid var(--primary);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1200px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
+}
+
+.brand:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  color: var(--primary);
+}
+
+.topnav {
+  align-self: stretch;
+}
+
+.topnav ul {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topnav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  color: var(--text-2);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.topnav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 14px -1px;
+  height: 3px;
+  background: transparent;
+}
+
+.topnav a:hover {
+  color: var(--text);
+}
+
+.topnav a:focus-visible {
+  outline-offset: -3px;
+}
+
+.topnav a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.topnav a[aria-current='page']::after {
+  background: var(--primary);
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.source-strip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.source-strip p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 46px;
+  padding: 10px var(--gutter);
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.tabbar {
+  display: none;
+}
+
+/* ---------- Tata letak ---------- */
+
+main {
+  display: block;
+  /* Footer tetap di bawah layar selama data dimuat, jadi tidak ikut tergeser (CLS). */
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px var(--gutter) 64px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-head > div {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+}
+
+.page-head p {
+  color: var(--text-2);
+  font-size: 1.0625rem;
+}
+
+.page-meta {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.stack {
+  display: grid;
+  /* minmax(0, 1fr): tanpa ini tabel lebar menarik seluruh halaman ikut melebar di layar HP. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.panel-body {
+  padding: 24px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-head p {
+  color: var(--text-2);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 24px;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.card-head p {
+  color: var(--text-2);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-footer div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px var(--gutter) 28px;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Angka kunci ---------- */
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+
+.figure + .figure {
+  border-left: 1px solid var(--border);
+}
+
+.figure dt {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.figure dd {
+  margin: 0;
+}
+
+.figure-value {
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.figure-meta {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.up {
+  color: var(--error-ink);
+}
+
+.down {
+  color: var(--success-ink);
+}
+
+/* ---------- Form ---------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 20px;
+  align-items: end;
+  padding: 20px 24px;
+}
+
+.toolbar:has(> :only-child) {
+  grid-template-columns: minmax(0, 440px);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-label,
+.field > label,
+.field .react-aria-Label {
+  font-weight: 600;
+}
+
+.field [slot='description'] {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.field [slot='errorMessage'] {
+  color: var(--error-ink);
+  font-weight: 600;
+}
+
+.input,
+.select-trigger,
+.combo {
+  width: 100%;
+  min-height: var(--field-h);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.input {
+  padding: 10px 14px;
+}
+
+.input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}
+
+.input:hover,
+.select-trigger:hover,
+.combo:hover {
+  border-color: var(--text-2);
+}
+
+.input[data-focused],
+.combo[data-focus-within] {
+  outline: 3px solid var(--primary);
+  outline-offset: 0;
+  border-color: var(--primary);
+}
+
+.input[data-invalid],
+.field[data-invalid] .input,
+.field[data-invalid] .num-group {
+  border: 2px solid var(--error);
+}
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-trigger .react-aria-SelectValue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-trigger .react-aria-SelectValue[data-placeholder] {
+  color: var(--text-2);
+}
+
+.select-trigger[data-pressed] {
+  background: var(--surface-2);
+}
+
+.select-trigger svg,
+.combo-button svg {
+  color: var(--text-2);
+  transition: rotate 150ms;
+}
+
+.react-aria-Select[data-open] .select-trigger svg,
+.react-aria-ComboBox[data-open] .combo-button svg {
+  rotate: 180deg;
+}
+
+.combo {
+  display: flex;
+  align-items: stretch;
+}
+
+.combo .input {
+  min-height: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.combo-button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+}
+
+/* Popover dirender di portal, jadi perlu di atas bilah atas dan tab bar (z-index 20). */
+.popover {
+  z-index: 50;
+  min-width: var(--trigger-width);
+  max-height: min(360px, var(--visual-viewport-height, 100vh));
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+}
+
+.popover[data-entering] {
+  animation: pop-in 120ms ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+.listbox {
+  padding: 6px;
+  outline: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border-radius: var(--r-tag);
+  cursor: pointer;
+  outline: none;
+}
+
+.option[data-focused] {
+  background: var(--surface-2);
+}
+
+.option[data-focus-visible] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.option[data-selected] {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.listbox-empty {
+  padding: 12px;
+  color: var(--text-2);
+}
+
+/* Segmented control. SelectionIndicator React Aria menganimasikan translate saat pilihan pindah. */
+.segmented-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-height: var(--field-h);
+  padding: 3px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-tag);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segment[data-selected] {
+  color: var(--on-primary);
+}
+
+.segment-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-tag);
+  background: var(--primary);
+  transition:
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-indicator,
+  .popover[data-entering] {
+    transition: none;
+    animation: none;
+  }
+}
+
+.num-group {
+  display: flex;
+  min-height: var(--field-h);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.num-group[data-focus-within] {
+  outline: 3px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.num-group .input {
+  min-height: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-group button {
+  width: var(--tap);
+  flex-shrink: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.num-group button[data-disabled] {
+  color: var(--text-2);
+  cursor: default;
+}
+
+.search {
+  position: relative;
+}
+
+.search .input {
+  padding-left: 42px;
+}
+
+.search > svg {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+.search .input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.react-aria-SearchField[data-empty] .search-clear {
+  display: none;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--field-border);
+  transition: background 150ms;
+}
+
+.switch-track::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: translate 150ms;
+}
+
+.switch[data-selected] .switch-track {
+  background: var(--primary);
+}
+
+.switch[data-selected] .switch-track::before {
+  translate: 18px 0;
+}
+
+.switch[data-focus-visible] .switch-track {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Tombol ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--field-h);
+  min-width: var(--tap);
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover,
+.btn[data-hovered] {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+  text-decoration: none;
+}
+
+.btn:disabled,
+.btn[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--field-border);
+  color: var(--text);
+}
+
+.btn-secondary:hover,
+.btn-secondary[data-hovered] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.link-btn {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--primary-hover);
+}
+
+.tooltip {
+  z-index: 50;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: var(--r-pop);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 550;
+  box-shadow: var(--shadow-overlay);
+}
+
+/* ---------- Pesan ---------- */
+
+/* Latar polos, garis tepi penuh warna nadanya; judul dan ikon memakai versi warna yang kontras. */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--tone);
+  border-radius: 0;
+  color: var(--text);
+}
+
+.alert > svg {
+  margin-top: 2px;
+  color: var(--tone-ink);
+}
+
+.alert strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--tone-ink);
+  font-weight: 700;
+}
+
+.alert p {
+  color: var(--text);
+}
+
+.alert-info {
+  --tone: var(--primary);
+  --tone-ink: var(--primary);
+}
+
+.alert-success {
+  --tone: var(--success);
+  --tone-ink: var(--success-ink);
+}
+
+.alert-warning {
+  --tone: var(--warning);
+  --tone-ink: var(--warning-ink);
+}
+
+.alert-error {
+  --tone: var(--error);
+  --tone-ink: var(--error-ink);
+}
+
+/* Tag hanya punya dua gaya: isi penuh untuk status yang perlu dilihat, polos bergaris untuk sisanya. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-tag);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.tag-info {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.tag-alert {
+  border-color: var(--warning-solid);
+  background: var(--warning-solid);
+  color: #ffffff;
+}
+
+.tag-normal {
+  color: var(--text);
+}
+
+.tag-none {
+  color: var(--text-2);
+}
+
+.figure .tag {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: 1rem;
+  padding: 3px 9px;
+}
+
+/* ---------- Grafik ---------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart {
+  position: relative;
+  border-radius: 0;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.chart text {
+  font-family: var(--font);
+  font-size: 13px;
+  fill: var(--text-2);
+}
+
+.chart .grid-line {
+  stroke: var(--border);
+}
+
+.chart .cursor-line {
+  stroke: var(--text-2);
+}
+
+.line-1 {
+  stroke: var(--chart-1);
+}
+
+.line-2 {
+  stroke: var(--chart-2);
+}
+
+.chart .dot {
+  fill: var(--surface);
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  min-width: 210px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: none;
+}
+
+.chart-tooltip p + p {
+  margin-top: 2px;
+}
+
+.chart-help {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.disclosure {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.disclosure-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.disclosure-trigger svg {
+  transition: rotate 150ms;
+}
+
+.disclosure[data-expanded] .disclosure-trigger svg {
+  rotate: 90deg;
+}
+
+.disclosure-panel[data-expanded] {
+  padding-top: 8px;
+}
+
+/* ---------- Tabel ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table-wrap.framed {
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.table-wrap.scroll-y {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+table,
+.react-aria-Table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+caption {
+  padding: 12px 16px;
+  text-align: left;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+}
+
+th,
+td,
+.react-aria-Column,
+.react-aria-Cell {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th,
+.react-aria-Column {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--field-border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+tbody tr:last-child > *,
+.react-aria-Row:last-child > * {
+  border-bottom: 0;
+}
+
+tbody tr:hover,
+.react-aria-Row[data-hovered] {
+  background: var(--surface-2);
+}
+
+.react-aria-Row[data-focus-visible] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.react-aria-Cell[data-focus-visible],
+.react-aria-Column[data-focus-visible] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+th.num,
+td.num,
+.react-aria-Column.num,
+.react-aria-Cell.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.react-aria-Column[data-allows-sorting] {
+  cursor: pointer;
+}
+
+.react-aria-Column[data-allows-sorting]:hover {
+  color: var(--text);
+}
+
+.col-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.num .col-head {
+  flex-direction: row-reverse;
+}
+
+.sort-icon {
+  opacity: 0.35;
+}
+
+.react-aria-Column[aria-sort='ascending'] .sort-icon,
+.react-aria-Column[aria-sort='descending'] .sort-icon {
+  opacity: 1;
+  color: var(--primary);
+}
+
+.row-sub {
+  display: block;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+/* Sel berisi tombol sudah punya area klik 44px sendiri; padding atas-bawah tidak perlu ditambah lagi. */
+.react-aria-Cell:has(.link-btn) {
+  padding-block: 2px;
+}
+
+/* ---------- Halaman data ---------- */
+
+.section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-tag);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  border: 2px dashed var(--field-border);
+  border-radius: 0;
+  background: var(--bg);
+  text-align: center;
+}
+
+.dropzone[data-drop-target] {
+  border-color: var(--primary);
+}
+
+.dropzone[data-focus-visible] {
+  outline: 3px solid var(--primary);
+}
+
+.dropzone > svg {
+  color: var(--text-2);
+}
+
+.mapping {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px 20px;
+  margin: 20px 0;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+}
+
+.kv dt,
+.kv dd {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.kv dt {
+  padding-right: 32px;
+  color: var(--text-2);
+}
+
+.kv dd {
+  margin: 0;
+  font-weight: 550;
+}
+
+.kv > :nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.issue-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.loading {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* ---------- Layar menengah dan kecil ---------- */
+
+@media (max-width: 1000px) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figure + .figure {
+    border-left: 0;
+  }
+
+  .figure {
+    border-top: 1px solid var(--border);
+  }
+
+  .figure:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .figure:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+
+  /* Jumlah ganjil: angka terakhir melebar penuh, supaya tidak ada lubang. */
+  .figure:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  .topbar-inner {
+    min-height: 56px;
+  }
+
+  .topnav {
+    display: none;
+  }
+
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: block;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabbar ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tabbar a {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 60px;
+    padding: 8px 4px 6px;
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tabbar a[aria-current='page'] {
+    color: var(--primary);
+  }
+
+  main {
+    padding-top: 24px;
+  }
+
+  .page-meta {
+    white-space: normal;
+  }
+
+  /* Muat dua baris teks, supaya tinggi strip tidak berubah setelah data selesai dimuat. */
+  .source-strip p {
+    min-height: 68px;
+  }
+
+  .site-footer div {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .card,
+  .panel-body {
+    padding: 18px;
+  }
+
+  .panel-head,
+  .toolbar {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .figure {
+    padding: 16px 18px;
+  }
+
+  .figure-value {
+    font-size: 1.375rem;
+  }
+
+  .kv {
+    grid-template-columns: 1fr;
+  }
+
+  .kv dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .kv dd {
+    padding-top: 2px;
+  }
+
+  .kv > :nth-last-child(2) {
+    border-bottom: 0;
+  }
+}
